@@ -1,0 +1,66 @@
+services:
+  post-service:
+    container_name: post-service
+    image: post-service:${TAG_IMAGE}
+    build:
+      context: ./
+      dockerfile: Dockerfile.dev
+    develop:
+      watch:
+        - path: ./src
+          action: sync
+          target: /app/src
+        - path: ./pom.xml
+          action: rebuild
+    ports:
+      - "8003:8003"
+    depends_on:
+      config-server:
+            condition: service_healthy
+            restart: true
+      # discovery-service:
+      #     condition: service_healthy
+      #     restart: true
+      post-db:
+        condition: service_healthy
+        restart: true
+      post-redis:
+        condition: service_healthy
+        restart: true
+    
+  post-db:
+    container_name: post-db
+    image: postgres:14.18
+    ports:
+      - 5003:5432
+    env_file:
+      - ./.postgres.env
+    volumes:
+      - post-db:/var/lib/postgresql/data
+      - ./create-role.sql:/docker-entrypoint-initdb.d/create-role.sql
+    healthcheck:
+      test: pg_isready -U post-vault-user -d post-db
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  post-redis:
+    container_name: post-redis
+    image: redis:8.0.3
+    ports:
+      - "5004:6379"
+    volumes:
+      - post-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  post-db:
+  post-redis:
+    
+    
+    
+    

@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: post-service
+  profiles: 
+    active:
+    - vault
+  config:
+    import: optional:configserver:http://config-server:8001
+  cloud:
+    config:
+      fail-fast: true
+  datasource:
+    url: jdbc:postgresql://post-db:5432/post-db
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
